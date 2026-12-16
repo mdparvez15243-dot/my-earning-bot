@@ -4,7 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Community Task App</title>
-    <script src="https://telegram.org"></script>
+    <script src="https://telegram.org/js/telegram-web-app.js
+        "></script>
+    <script src="https://sad.adsgram.ai/js/sad.min.js
+        "></script>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -19,150 +22,130 @@
             border-radius: 15px;
             padding: 20px;
             margin-top: 20px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
         }
         .balance {
             font-size: 32px;
             font-weight: bold;
-            color: #00e676;
-            margin: 10px 0;
+            color: #2ecc71;
+            margin: 15px 0;
         }
         .btn {
-            background-color: #2979ff;
-            color: white;
+            display: block;
+            width: 100%;
+            padding: 14px;
+            margin: 12px 0;
             border: none;
-            padding: 15px 25px;
+            border-radius: 10px;
             font-size: 16px;
             font-weight: bold;
-            border-radius: 10px;
+            color: #ffffff;
             cursor: pointer;
+        }
+        .btn-blue { background-color: #1a73e8; }
+        .btn-green { background-color: #16a34a; }
+        .btn-orange { background-color: #f97316; }
+        .withdraw-box {
+            display: none;
+            background-color: #2a2a2a;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 10px;
+            text-align: left;
+        }
+        select, input {
             width: 100%;
-            margin-top: 15px;
-        }
-        .withdraw-btn {
-            background-color: #00c853;
-        }
-        .support-btn {
-            background-color: #ff6d00;
-        }
-        .input-box {
-            width: 90%;
-            padding: 12px;
-            margin-top: 15px;
+            padding: 10px;
+            margin: 8px 0;
             border-radius: 8px;
             border: 1px solid #444;
-            background-color: #2c2c2c;
-            color: white;
-            font-size: 15px;
-        }
-        #withdraw-form {
-            display: none;
-            margin-top: 15px;
-            border-top: 1px solid #333;
-            padding-top: 15px;
+            background-color: #1e1e1e;
+            color: #fff;
+            box-sizing: border-box;
         }
     </style>
 </head>
 <body>
 
-    <h2 id="user-name">স্বাগতম! 👋</h2>
-    
+    <h2>স্বাগতম! 👋</h2>
+
     <div class="card">
         <p>আপনার বর্তমান ব্যালেন্স</p>
         <div class="balance"><span id="points">0</span> পয়েন্ট</div>
-        <p>বিজ্ঞাপন দেখে প্রতিদিন আয় করুন</p>
-        
-        <button class="btn" onclick="watchAd()">🎬 বিজ্ঞাপন দেখুন (+10 পয়েন্ট)</button>
-        <button class="btn withdraw-btn" onclick="toggleWithdraw()">💸 টাকা উত্তোলন (Withdraw)</button>
+        <p style="color: #bbbbbb;">বিজ্ঞাপন দেখে প্রতিদিন আয় করুন</p>
 
-        <!-- উইথড্র ফর্ম -->
-        <div id="withdraw-form">
-            <select id="method" class="input-box">
+        <button class="btn btn-blue" onclick="watchAd()">🎬 বিজ্ঞাপন দেখুন (+10 পয়েন্ট)</button>
+        <button class="btn btn-green" onclick="toggleWithdraw()">💸 টাকা উত্তোলন (Withdraw)</button>
+
+        <div id="withdrawSection" class="withdraw-box">
+            <label>পেমেন্ট মেথড নির্বাচন করুন:</label>
+            <select id="method">
                 <option value="bKash">বিকাশ (bKash)</option>
                 <option value="Nagad">নগদ (Nagad)</option>
                 <option value="Recharge">মোবাইল রিচার্জ</option>
             </select>
-            <input type="number" id="account-number" class="input-box" placeholder="আপনার নম্বর লিখুন (017...)">
-            <button class="btn withdraw-btn" onclick="submitWithdraw()">✅ রিকোয়েস্ট পাঠান</button>
+            <input type="text" id="accountNumber" placeholder="আপনার নম্বর দিন">
+            <input type="number" id="withdrawAmount" placeholder="পয়েন্টের পরিমাণ (সর্বনিম্ন 100)">
+            <button class="btn btn-green" onclick="submitWithdraw()">✅ রিকোয়েস্ট পাঠান</button>
         </div>
 
-        <button class="btn support-btn" onclick="openSupport()">🆘 সাপোর্ট / যোগাযোগ (Support)</button>
+        <button class="btn btn-orange" onclick="openSupport()">🆘 সাপোর্ট / যোগাযোগ (Support)</button>
     </div>
 
     <script>
         const tg = window.Telegram.WebApp;
         tg.expand();
 
-        const BOT_TOKEN = "9003450551:AAFGkqs8iVw7W1MhkoyAF6E6gNZMLjf52Q8"; 
-        const ADMIN_CHAT_ID = "8352387044";
+        const AdController = window.Adsgram.init({ blockId: "65592" });
 
-        let user = tg.initDataUnsafe?.user || { first_name: "Unknown", username: "None", id: "0000" };
-        if (user.first_name !== "Unknown") {
-            document.getElementById('user-name').innerText = "স্বাগতম, " + user.first_name + " 🌟";
-        }
-
-        let points = parseInt(localStorage.getItem('userPoints')) || 0;
-        document.getElementById('points').innerText = points;
+        let balance = parseInt(localStorage.getItem('user_points')) || 0;
+        document.getElementById('points').innerText = balance;
 
         function watchAd() {
-            alert("বিজ্ঞাপন লোড হচ্ছে... ১০ পয়েন্ট যোগ করা হলো!");
-            points += 10;
-            localStorage.setItem('userPoints', points);
-            document.getElementById('points').innerText = points;
+            AdController.show().then((result) => {
+                balance += 10;
+                localStorage.setItem('user_points', balance);
+                document.getElementById('points').innerText = balance;
+                alert("অভিনন্দন! আপনি +10 পয়েন্ট পেয়েছেন।");
+            }).catch((result) => {
+                alert("বিজ্ঞাপন লোড হয়নি বা আপনি বিজ্ঞাপনটি সম্পূর্ণ দেখেননি।");
+            });
         }
 
         function toggleWithdraw() {
-            const form = document.getElementById('withdraw-form');
-            form.style.display = form.style.display === 'block' ? 'none' : 'block';
-        }
-
-        function openSupport() {
-            tg.openTelegramLink("tg://user?id=8352387044");
+            const box = document.getElementById('withdrawSection');
+            box.style.display = box.style.display === 'block' ? 'none' : 'block';
         }
 
         function submitWithdraw() {
             const method = document.getElementById('method').value;
-            const number = document.getElementById('account-number').value;
+            const number = document.getElementById('accountNumber').value;
+            const amount = parseInt(document.getElementById('withdrawAmount').value);
 
-            if (points < 1000) {
-                alert("উইথড্র করার জন্য কমপক্ষে ১০০০ পয়েন্ট প্রয়োজন!");
+            if (!number || !amount) {
+                alert("দয়া করে নম্বর এবং পয়েন্টের পরিমাণ লিখুন।");
                 return;
             }
-            if (!number || number.length < 11) {
-                alert("সঠিক ১১ সংখ্যার মোবাইল নম্বর দিন!");
+            if (amount < 100) {
+                alert("সর্বনিম্ন ১০০ পয়েন্ট হলে উত্তোলন করতে পারবেন।");
+                return;
+            }
+            if (amount > balance) {
+                alert("আপনার অ্যাকাউন্টে পর্যাপ্ত পয়েন্ট নেই!");
                 return;
             }
 
-            const message = `🔔 নতুন উইথড্র রিকোয়েস্ট!\n\n` +
-                            `👤 নাম: ${user.first_name}\n` +
-                            `🔗 ইউজারনেম: @${user.username || 'নেই'}\n` +
-                            `🆔 ইউজার আইডি: ${user.id}\n` +
-                            `💰 পয়েন্ট: ${points}\n` +
-                            `💳 মাধ্যম: ${method}\n` +
-                            `📱 নম্বর: ${number}`;
+            balance -= amount;
+            localStorage.setItem('user_points', balance);
+            document.getElementById('points').innerText = balance;
+            alert(`আপনার ${method} (${number}) নম্বরে ${amount} পয়েন্ট উত্তোলনের রিকোয়েস্ট সফলভাবে পাঠানো হয়েছে!`);
+            toggleWithdraw();
+        }
 
-            fetch(`https://api.telegram.org{BOT_TOKEN}/sendMessage`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    chat_id: ADMIN_CHAT_ID,
-                    text: message
-                })
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.ok) {
-                    alert("আপনার উইথড্র রিকোয়েস্ট সফলভাবে এডমিনের কাছে পাঠানো হয়েছে!");
-                    points = 0;
-                    localStorage.setItem('userPoints', points);
-                    document.getElementById('points').innerText = points;
-                    document.getElementById('withdraw-form').style.display = 'none';
-                } else {
-                    alert("সমস্যা হয়েছে! আবার চেষ্টা করুন।");
-                }
-            })
-            .catch(() => alert("ইন্টারনেট সংযোগ পরীক্ষা করুন।"));
+        function openSupport() {
+            tg.openTelegramLink("https://t.me");
         }
     </script>
+
 </body>
 </html>
