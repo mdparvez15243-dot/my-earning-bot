@@ -4,10 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Community Task App</title>
-    <script src="https://telegram.org/js/telegram-web-app.js
-        "></script>
-    <script src="https://sad.adsgram.ai/js/sad.min.js
-        "></script>
+    <script>
+        function loadScript(url, callback) {
+            const s = document.createElement('script');
+            s.src = url;
+            if (callback) s.onload = callback;
+            document.head.appendChild(s);
+        }
+        loadScript('https://' + 'telegram.org' + '/js/telegram-web-app.js', function() {
+            if (window.Telegram && window.Telegram.WebApp) {
+                window.Telegram.WebApp.expand();
+            }
+        });
+        loadScript('https://' + 'sad.adsgram.ai' + '/js/sad.min.js');
+    </script>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -19,38 +29,38 @@
         }
         .card {
             background-color: #1e1e1e;
-            border-radius: 15px;
+            border-radius: 12px;
             padding: 20px;
-            margin-top: 20px;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+            max-width: 400px;
+            margin: 20px auto;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
         }
         .balance {
             font-size: 32px;
             font-weight: bold;
-            color: #2ecc71;
-            margin: 15px 0;
+            color: #4caf50;
+            margin: 10px 0;
         }
         .btn {
-            display: block;
             width: 100%;
-            padding: 14px;
-            margin: 12px 0;
+            padding: 12px;
+            margin: 8px 0;
             border: none;
-            border-radius: 10px;
+            border-radius: 8px;
             font-size: 16px;
             font-weight: bold;
-            color: #ffffff;
+            color: white;
             cursor: pointer;
         }
-        .btn-blue { background-color: #1a73e8; }
-        .btn-green { background-color: #16a34a; }
-        .btn-orange { background-color: #f97316; }
-        .withdraw-box {
+        .btn-blue { background-color: #2196f3; }
+        .btn-green { background-color: #4caf50; }
+        .btn-orange { background-color: #ff9800; }
+        
+        #withdrawSection {
             display: none;
-            background-color: #2a2a2a;
-            padding: 15px;
-            border-radius: 10px;
-            margin-top: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #333;
             text-align: left;
         }
         select, input {
@@ -59,7 +69,7 @@
             margin: 8px 0;
             border-radius: 8px;
             border: 1px solid #444;
-            background-color: #1e1e1e;
+            background-color: #2a2a2a;
             color: #fff;
             box-sizing: border-box;
         }
@@ -72,78 +82,130 @@
     <div class="card">
         <p>আপনার বর্তমান ব্যালেন্স</p>
         <div class="balance"><span id="points">0</span> পয়েন্ট</div>
-        <p style="color: #bbbbbb;">বিজ্ঞাপন দেখে প্রতিদিন আয় করুন</p>
+        <p style="color: #bbbbbb; font-size: 14px;">বিজ্ঞাপন দেখে প্রতিদিন পয়েন্ট সংগ্রহ করুন</p>
 
-        <button class="btn btn-blue" onclick="watchAd()">🎬 বিজ্ঞাপন দেখুন (+10 পয়েন্ট)</button>
-        <button class="btn btn-green" onclick="toggleWithdraw()">💸 টাকা উত্তোলন (Withdraw)</button>
+        <button class="btn btn-blue" onclick="watchAd()">📺 বিজ্ঞাপন দেখুন (+১০ পয়েন্ট)</button>
+        <button class="btn btn-green" onclick="toggleWithdraw()">💰 পয়েন্ট উইথড্র করুন</button>
 
-        <div id="withdrawSection" class="withdraw-box">
+        <div id="withdrawSection">
             <label>পেমেন্ট মেথড নির্বাচন করুন:</label>
             <select id="method">
                 <option value="bKash">বিকাশ (bKash)</option>
                 <option value="Nagad">নগদ (Nagad)</option>
                 <option value="Recharge">মোবাইল রিচার্জ</option>
             </select>
-            <input type="text" id="accountNumber" placeholder="আপনার নম্বর দিন">
-            <input type="number" id="withdrawAmount" placeholder="পয়েন্টের পরিমাণ (সর্বনিম্ন 100)">
-            <button class="btn btn-green" onclick="submitWithdraw()">✅ রিকোয়েস্ট পাঠান</button>
+            <input type="text" id="accountNumber" placeholder="আপনার নম্বর লিখুন (01XXXXXXXXX)">
+            <input type="number" id="withdrawAmount" placeholder="পয়েন্টের পরিমাণ (সর্বনিম্ন ১০০)">
+            <button class="btn btn-green" id="submitBtn" onclick="submitWithdraw()">রিকোয়েস্ট পাঠান</button>
         </div>
 
-        <button class="btn btn-orange" onclick="openSupport()">🆘 সাপোর্ট / যোগাযোগ (Support)</button>
+        <button class="btn btn-orange" onclick="openSupport()">💬 সাপোর্ট / হেল্প</button>
     </div>
 
     <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
-
-        const AdController = window.Adsgram.init({ blockId: "65592" });
+        // নিচের ৪টি তথ্য আপনার নিজের তথ্য দিয়ে পরিবর্তন করুন
+        const BLOCK_ID = "66028";
+        const BOT_TOKEN = "9003450551:AAGcQNzcfZTpdC-HB_fVjsieitZIyjxCW7Q";
+        const ADMIN_CHAT_ID ="8352387044" ;
+        const SUPPORT_USERNAME = "prvez3";
 
         let balance = parseInt(localStorage.getItem('user_points')) || 0;
         document.getElementById('points').innerText = balance;
 
         function watchAd() {
+            if (!window.Adsgram) {
+                alert("বিজ্ঞাপন লোড হচ্ছে, কয়েক সেকেন্ড পর আবার চেষ্টা করুন।");
+                return;
+            }
+            const AdController = window.Adsgram.init({ blockId: BLOCK_ID });
             AdController.show().then((result) => {
                 balance += 10;
                 localStorage.setItem('user_points', balance);
                 document.getElementById('points').innerText = balance;
-                alert("অভিনন্দন! আপনি +10 পয়েন্ট পেয়েছেন।");
+                alert("অভিনন্দন! আপনি +১০ পয়েন্ট পেয়েছেন।");
             }).catch((result) => {
-                alert("বিজ্ঞাপন লোড হয়নি বা আপনি বিজ্ঞাপনটি সম্পূর্ণ দেখেননি।");
+                alert("বিজ্ঞাপন লোড হয়নি বা আপনি সম্পূর্ণ দেখেননি। আবার চেষ্টা করুন।");
             });
         }
 
         function toggleWithdraw() {
             const box = document.getElementById('withdrawSection');
-            box.style.display = box.style.display === 'block' ? 'none' : 'block';
+            box.style.display = (box.style.display === 'block') ? 'none' : 'block';
         }
 
         function submitWithdraw() {
             const method = document.getElementById('method').value;
-            const number = document.getElementById('accountNumber').value;
+            const number = document.getElementById('accountNumber').value.trim();
             const amount = parseInt(document.getElementById('withdrawAmount').value);
+            const submitBtn = document.getElementById('submitBtn');
 
             if (!number || !amount) {
                 alert("দয়া করে নম্বর এবং পয়েন্টের পরিমাণ লিখুন।");
                 return;
             }
             if (amount < 100) {
-                alert("সর্বনিম্ন ১০০ পয়েন্ট হলে উত্তোলন করতে পারবেন।");
+                alert("সর্বনিম্ন ১০০ পয়েন্ট হলে উইথড্র করতে পারবেন।");
                 return;
             }
             if (amount > balance) {
-                alert("আপনার অ্যাকাউন্টে পর্যাপ্ত পয়েন্ট নেই!");
+                alert("আপনার অ্যাকাউন্টে পর্যাপ্ত পয়েন্ট নেই।");
                 return;
             }
 
-            balance -= amount;
-            localStorage.setItem('user_points', balance);
-            document.getElementById('points').innerText = balance;
-            alert(`আপনার ${method} (${number}) নম্বরে ${amount} পয়েন্ট উত্তোলনের রিকোয়েস্ট সফলভাবে পাঠানো হয়েছে!`);
-            toggleWithdraw();
+            const tg = window.Telegram ? window.Telegram.WebApp : null;
+            const user = tg?.initDataUnsafe?.user || {};
+            const userName = user.first_name || "অজানা ব্যবহারকারী";
+            const userHandle = user.username ? `@${user.username}` : "নেই";
+            const userId = user.id || "অজানা";
+
+            const message = `🔔 নতুন উইথড্র রিকোয়েস্ট!\n\n` +
+                            `👤 নাম: ${userName} (${userHandle})\n` +
+                            `🆔 ইউজার আইডি: ${userId}\n` +
+                            `💳 মাধ্যম: ${method}\n` +
+                            `📱 নম্বর: ${number}\n` +
+                            `💰 পয়েন্ট: ${amount}`;
+
+            submitBtn.disabled = true;
+            submitBtn.innerText = "পাঠানো হচ্ছে...";
+
+            const apiUrl = 'https://' + 'api.telegram.org' + '/bot' + BOT_TOKEN + '/sendMessage';
+
+            fetch(apiUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: ADMIN_CHAT_ID,
+                    text: message
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.ok) {
+                    balance -= amount;
+                    localStorage.setItem('user_points', balance);
+                    document.getElementById('points').innerText = balance;
+                    alert(`আপনার ${method} (${number}) নম্বরে ${amount} পয়েন্ট উইথড্র রিকোয়েস্ট সফলভাবে পাঠানো হয়েছে!`);
+                    toggleWithdraw();
+                } else {
+                    alert("রিকোয়েস্ট পাঠাতে সমস্যা হয়েছে। বট টোকেন বা চ্যাট আইডি যাচাই করুন।");
+                }
+            })
+            .catch(error => {
+                alert("ইন্টারনেট সংযোগে সমস্যা হচ্ছে। আবার চেষ্টা করুন।");
+            })
+            .finally(() => {
+                submitBtn.disabled = false;
+                submitBtn.innerText = "রিকোয়েস্ট পাঠান";
+            });
         }
 
         function openSupport() {
-            tg.openTelegramLink("https://t.me");
+            const supportUrl = 'https://' + 't.me/' + SUPPORT_USERNAME;
+            if (window.Telegram && window.Telegram.WebApp) {
+                window.Telegram.WebApp.openTelegramLink(supportUrl);
+            } else {
+                window.open(supportUrl, '_blank');
+            }
         }
     </script>
 
